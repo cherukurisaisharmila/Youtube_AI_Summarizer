@@ -1,7 +1,7 @@
 
 import streamlit as st
 from dotenv import load_dotenv
-
+from youtube_transcript_api import YouTubeTranscriptApi
 from agno.agent import Agent
 from agno.models.groq import Groq
 from agno.tools.youtube import YouTubeTools
@@ -25,7 +25,18 @@ st.write(
 )
 
 st.divider()
+from urllib.parse import urlparse, parse_qs
 
+def get_video_id(url):
+    parsed_url = urlparse(url)
+
+    if parsed_url.hostname in ["youtu.be", "www.youtu.be"]:
+        return parsed_url.path.lstrip("/")
+
+    if parsed_url.hostname in ["youtube.com", "www.youtube.com", "m.youtube.com"]:
+        return parse_qs(parsed_url.query).get("v", [None])[0]
+
+    return None
 # Get YouTube URL
 video_url = st.text_input(
     "Enter YouTube Video URL",
@@ -50,7 +61,7 @@ if st.button("Generate Summary", type="primary"):
                         id="openai/gpt-oss-120b"
                     ),
 
-                    tools=[YouTubeTools()],
+                    tools=[YouTubeTools(languages=["en", "hi", "te"])],
 
                     instructions=[
                         "Extract the available captions from the video.",
