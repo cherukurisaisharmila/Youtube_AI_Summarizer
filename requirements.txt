@@ -3,3 +3,4 @@ groq
 youtube-transcript-api
 python-dotenv
 streamlit
+requests
